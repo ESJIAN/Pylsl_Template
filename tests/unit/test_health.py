@@ -1,4 +1,4 @@
-from src.pylsl_learning.app import create_app
+from src.template.app import create_app
 
 
 def test_health_endpoint() -> None:
