@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pylsl-learning
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pylsl-learning
+  template:
+    metadata:
+      labels:
+        app: pylsl-learning
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/your-org/pylsl-learning:latest
+          ports:
+            - containerPort: 5000
