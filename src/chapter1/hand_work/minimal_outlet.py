@@ -44,5 +44,8 @@ def main() -> None:
         outlet.push_sample(generate_sample(args.channels))
         time.sleep(interval_sec)
 
+# 运行下述命令执行代码
+#  python3 src/chapter1/ai_work/minimal_outlet.py --name WorkTestStream --type EEG --channels 8 --rate 100
+
 if __name__ == "__main__":
     main()

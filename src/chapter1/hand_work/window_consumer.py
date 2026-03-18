@@ -83,33 +83,42 @@ def trim_buffer(buffer: List[SamplePoint], keep_from_ts: float) -> List[SamplePo
 
 
 def main() -> None:
+    # 读取校验参数
     args = parse_args()
     if args.step_sec <= 0 or args.window_sec <= 0:
         raise ValueError("window-sec and step-sec must be > 0")
 
+    # 连接数据流
     stream_info = resolve_stream(args.stream_name, args.stream_type, args.timeout)
     inlet = StreamInlet(stream_info)
 
+    # 初始化滑窗状态
     n_channels = stream_info.channel_count()
     window_id = 0
     next_emit_ts = None
     buffer: List[SamplePoint] = []
-
+    
+    # 输出连接成功日志
     print(
         f"consumer_connected mode={args.source_mode} "
         f"name={stream_info.name()} type={stream_info.type()} channels={n_channels}"
     )
 
+    # 主循环：持续拉取样本，更新滑窗，按需输出
     while True:
+        # 拉取样本
         sample, ts = inlet.pull_sample(timeout=1.0)
         if sample is None:
             continue
-
+        
+        # 将样本添加到缓冲区
         buffer.append(SamplePoint(ts=ts, values=sample))
 
+        # 初始化下一次输出的时间点
         if next_emit_ts is None:
             next_emit_ts = math.floor(ts / args.step_sec) * args.step_sec + args.step_sec
 
+        # 检查是否到了输出的时间点，可能需要输出多个滑窗
         while next_emit_ts is not None and ts >= next_emit_ts:
             win_start = next_emit_ts - args.window_sec
             window = [p for p in buffer if win_start <= p.ts <= next_emit_ts]
@@ -122,6 +131,8 @@ def main() -> None:
             buffer = trim_buffer(buffer, next_emit_ts - args.window_sec)
             next_emit_ts += args.step_sec
 
+# 运行下述命令执行代码
+# python3 src/chapter1/ai_work/window_consumer.py --source-mode minimal --stream-name WorkTestStream --stream-type EEG --contract window_summary --window-sec 2.0 --step-sec 1.0
 
 if __name__ == "__main__":
     main()
