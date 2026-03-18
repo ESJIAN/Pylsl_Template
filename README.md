@@ -15,15 +15,13 @@ Python + Flask + SQLite + Docker scaffolding for scientific learning workflows.
 - Deployment: Docker
 
 ## Quick Start
-1. Create virtual environment.
-2. Install dependencies.
-3. Copy env file.
-4. Run app.
+1. Initialize conda dev environment.
+2. Copy env file.
+3. Run app.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
+bash scripts/setup.sh
+conda activate pylsl-learning
 cp .env.example .env
 python -m src.pylsl_learning.main
 ```
@@ -35,3 +33,6 @@ make check
 
 ## Project Layout
 See docs in docs/architecture/overview.md.
+
+## Troubleshooting
+- Linux pylsl shared library access issue: docs/troubleshooting/pylsl_linux_library_access.md
